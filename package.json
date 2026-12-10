@@ -1,0 +1,36 @@
+{
+  "name": "medicitas",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+  "start": "node server.js",
+  "test": "npm run test:api",
+  "test:api": "cross-env DB_FILE=:memory: jest tests/api",
+  "test:e2e": "playwright test"
+},
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/emilstudios/medicitas.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/emilstudios/medicitas/issues"
+  },
+  "homepage": "https://github.com/emilstudios/medicitas#readme",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "better-sqlite3": "^13.2.0",
+    "express": "^5.3.0",
+    "jsonwebtoken": "^9.0.3"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "cross-env": "^10.1.0",
+    "jest": "^30.5.2",
+    "supertest": "^7.3.2"
+  }
+}

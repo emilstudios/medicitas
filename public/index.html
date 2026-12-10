@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MediCitas</title>
+<style>
+:root{--azul:#1d4ed8;--azul-osc:#1e3a8a;--azul-cl:#dbeafe;--negro:#0b0f19;--gris:#64748b;--borde:#e2e8f0;--fondo:#f1f5f9}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{font-family:Calibri,'Segoe UI',sans-serif;margin:0;background:var(--fondo);color:var(--negro)}
+
+/* Encabezado */
+.top{background:linear-gradient(120deg,var(--negro) 0%,#111a33 55%,var(--azul-osc) 100%);color:#fff;padding:18px 24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:42px;height:42px;border-radius:12px;background:var(--azul);display:grid;place-items:center;font-size:28px;font-weight:700;box-shadow:0 0 0 3px rgba(255,255,255,.15)}
+.top h1{margin:0;font-size:26px;letter-spacing:.5px}
+.top small{color:#bfdbfe;font-size:14px}
+.wrap{max-width:1000px;margin:0 auto;padding:20px 16px 40px}
+
+/* Tarjetas */
+section{background:#fff;border:1px solid var(--borde);border-radius:14px;padding:18px 20px;margin:16px 0;box-shadow:0 2px 10px rgba(15,23,42,.06)}
+section h2{margin:0 0 14px;font-size:19px;padding-left:12px;border-left:5px solid var(--azul)}
+
+/* Campos */
+input,select{padding:10px 12px;margin:4px 4px 4px 0;border:1.5px solid var(--borde);border-radius:9px;font:inherit;background:#fff;min-width:160px}
+input:focus,select:focus{outline:none;border-color:var(--azul);box-shadow:0 0 0 3px var(--azul-cl)}
+
+/* Botones */
+button{padding:10px 18px;margin:4px 4px 4px 0;border:none;border-radius:9px;font:inherit;font-weight:600;cursor:pointer;background:var(--azul);color:#fff;transition:.15s}
+button:hover{background:var(--azul-osc);transform:translateY(-1px);box-shadow:0 4px 10px rgba(29,78,216,.35)}
+#btn-logout{background:var(--negro)}
+#btn-logout:hover{background:#1f2937;box-shadow:0 4px 10px rgba(0,0,0,.3)}
+#btn-search{background:var(--negro)}
+#btn-search:hover{background:#1f2937}
+.cancel{background:#fff;color:var(--negro);border:1.5px solid var(--negro);padding:6px 12px;margin:0}
+.cancel:hover{background:var(--negro);color:#fff;box-shadow:none}
+
+/* Login */
+#login{max-width:430px;margin:50px auto;text-align:center;border-top:6px solid var(--azul)}
+#login h2{border:none;padding:0;font-size:24px}
+#login input{display:block;width:100%;margin:10px 0}
+#login button{width:100%;padding:12px;margin-top:8px;font-size:17px}
+
+/* Barra de rol */
+.rolbar{display:flex;align-items:center;justify-content:space-between;background:var(--negro);color:#fff;padding:12px 18px;border-radius:12px;margin-top:16px}
+.rolbar p{margin:0}
+.rolbar b{background:var(--azul);padding:3px 12px;border-radius:20px;margin-left:6px;text-transform:capitalize}
+.rolbar button{background:#fff;color:var(--negro);margin:0}
+.rolbar button:hover{background:var(--azul-cl);box-shadow:none}
+
+/* Mensajes */
+.err{color:#b91c1c;font-weight:600}
+.ok{color:#047857;font-weight:600}
+
+/* Lista de pacientes */
+#patients{list-style:none;padding:0;margin:12px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+#patients li{background:var(--fondo);border-left:4px solid var(--azul);padding:9px 12px;border-radius:8px}
+
+/* Tabla */
+.tabla{overflow-x:auto;margin-top:10px}
+table{width:100%;border-collapse:collapse}
+th{background:var(--negro);color:#fff;text-align:left;padding:10px 12px;font-weight:600}
+th:first-child{border-radius:9px 0 0 0}th:last-child{border-radius:0 9px 0 0}
+td{padding:10px 12px;border-bottom:1px solid var(--borde)}
+tbody tr:hover{background:#eff6ff}
+.badge{padding:3px 12px;border-radius:20px;font-size:13px;font-weight:700}
+.badge.activa{background:var(--azul-cl);color:var(--azul-osc)}
+.badge.cancelada{background:#e5e7eb;color:#4b5563}
+
+@media(max-width:600px){input,select{width:100%;margin-right:0}.rolbar{flex-direction:column;gap:8px}}
+</style></head><body>
+
+<header class="top">
+  <div class="brand"><div class="logo">+</div><h1>MediCitas</h1></div>
+  <small>Gestión de citas médicas</small>
+</header>
+
+<div class="wrap">
+
+<section id="login"><h2>Iniciar sesión</h2>
+  <input id="username" placeholder="Usuario"><input id="password" type="password" placeholder="Contraseña">
+  <button id="btn-login">Entrar</button> <span id="msg" class="err"></span>
+</section>
+
+<div id="app" hidden>
+  <div class="rolbar"><p>Rol: <b id="who"></b></p> <button id="btn-logout">Cerrar sesión</button></div>
+
+  <section><h2>Pacientes</h2>
+    <input id="p-name" placeholder="Nombre"><input id="p-cedula" placeholder="Cédula"><input id="p-phone" placeholder="Teléfono">
+    <button id="btn-patient">Registrar paciente</button> <span id="p-msg" class="err"></span>
+    <ul id="patients"></ul>
+  </section>
+
+  <section id="doctor-section"><h2>Médicos (solo administrador)</h2>
+    <input id="d-name" placeholder="Nombre del médico"><input id="d-spec" placeholder="Especialidad">
+    <button id="btn-doctor">Registrar médico</button> <span id="d-msg" class="err"></span>
+  </section>
+
+  <section><h2>Agendar cita</h2>
+    <select id="a-patient"></select><select id="a-doctor"></select>
+    <input id="a-date" type="date"><input id="a-time" type="time">
+    <button id="btn-appt">Agendar</button> <span id="a-msg"></span>
+  </section>
+
+  <section><h2>Citas</h2>
+    <input id="search" placeholder="Buscar paciente o médico"><input id="f-date" type="date">
+    <button id="btn-search">Buscar</button>
+    <div class="tabla">
+    <table><thead><tr><th>Fecha</th><th>Hora</th><th>Paciente</th><th>Médico</th><th>Estado</th><th></th></tr></thead>
+    <tbody id="appts"></tbody></table>
+    </div>
+  </section>
+</div>
+
+</div>
+
+<script>
+let token = null, role = null;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+async function api(path, method = 'GET', body) {
+  const r = await fetch('/api' + path, { method,
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+    body: body ? JSON.stringify(body) : undefined });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || 'Error');
+  return data;
+}
+
+$('btn-login').onclick = async () => {
+  try {
+    const r = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: $('username').value, password: $('password').value }) });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error);
+    token = d.token; role = d.role;
+    $('login').hidden = true; $('app').hidden = false;
+    $('doctor-section').hidden = role !== 'administrador';
+    $('who').textContent = role; $('msg').textContent = '';
+    refresh();
+  } catch (e) { $('msg').textContent = e.message; }
+};
+
+$('password').addEventListener('keydown', e => { if (e.key === 'Enter') $('btn-login').click(); });
+
+$('btn-logout').onclick = () => {
+  token = null; role = null; $('app').hidden = true; $('login').hidden = false; $('password').value = '';
+};
+
+async function refresh() {
+  const [ps, ds] = await Promise.all([api('/patients'), api('/doctors')]);
+  $('patients').innerHTML = ps.map(p => `<li>${esc(p.name)} - ${esc(p.cedula)}</li>`).join('');
+  $('a-patient').innerHTML = ps.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join('');
+  $('a-doctor').innerHTML = ds.map(d => `<option value="${d.id}">${esc(d.name)} - ${esc(d.specialty)}</option>`).join('');
+  loadAppts();
+}
+
+async function loadAppts() {
+  const q = encodeURIComponent($('search').value), dt = $('f-date').value;
+  const rows = await api(`/appointments?q=${q}&date=${dt}`);
+  $('appts').innerHTML = rows.map(a => `<tr><td>${a.date}</td><td>${a.time}</td><td>${esc(a.patient)}</td>
+    <td>${esc(a.doctor)}</td><td><span class="badge ${esc(a.status)}">${esc(a.status)}</span></td>
+    <td>${a.status === 'activa' ? `<button class="cancel" data-id="${a.id}">Cancelar</button>` : ''}</td></tr>`).join('');
+}
+
+$('btn-patient').onclick = async () => {
+  try {
+    await api('/patients', 'POST', { name: $('p-name').value, cedula: $('p-cedula').value, phone: $('p-phone').value });
+    $('p-name').value = $('p-cedula').value = $('p-phone').value = ''; $('p-msg').textContent = ''; refresh();
+  } catch (e) { $('p-msg').textContent = e.message; }
+};
+
+$('btn-doctor').onclick = async () => {
+  try {
+    await api('/doctors', 'POST', { name: $('d-name').value, specialty: $('d-spec').value });
+    $('d-name').value = $('d-spec').value = ''; $('d-msg').textContent = ''; refresh();
+  } catch (e) { $('d-msg').textContent = e.message; }
+};
+
+$('btn-appt').onclick = async () => {
+  try {
+    await api('/appointments', 'POST', { patient_id: +$('a-patient').value, doctor_id: +$('a-doctor').value,
+      date: $('a-date').value, time: $('a-time').value });
+    $('a-msg').className = 'ok'; $('a-msg').textContent = 'Cita agendada'; loadAppts();
+  } catch (e) { $('a-msg').className = 'err'; $('a-msg').textContent = e.message; }
+};
+
+$('btn-search').onclick = loadAppts;
+$('appts').onclick = async e => {
+  if (e.target.classList.contains('cancel')) { await api(`/appointments/${e.target.dataset.id}/cancel`, 'PUT'); loadAppts(); }
+};
+</script></body></html>
